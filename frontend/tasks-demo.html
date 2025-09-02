@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CheckFit - 任务系统演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .stats-bar {
+            background: #f8f9fa;
+            padding: 15px;
+            display: flex;
+            justify-content: space-around;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        .section {
+            margin: 20px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .task-progress {
+            margin: 15px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            transition: width 0.5s ease;
+            width: 0%;
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 10px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            animation: progressShine 2s infinite;
+        }
+        
+        @keyframes progressShine {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        
+        .progress-text {
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
+        
+        .task-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .task-card:hover {
+            border-color: #4CAF50;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
+        }
+        
+        .task-card:active {
+            transform: scale(0.98);
+        }
+        
+        .task-card.completed {
+            border-color: #4CAF50;
+            background: #f8fff8;
+            position: relative;
+        }
+        
+        .task-card.completed::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 10px;
+            right: 10px;
+            height: 2px;
+            background: #4CAF50;
+            transform: translateY(-50%);
+            opacity: 0.8;
+        }
+        
+        .task-card.completed .task-title {
+            text-decoration: line-through;
+            color: #888;
+        }
+        
+        .task-card.completed .task-description {
+            text-decoration: line-through;
+            color: #999;
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+        
+        .task-icon {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+        
+        .task-category {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .task-category.diet {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .task-category.exercise {
+            background: #e8f5e8;
+            color: #388e3c;
+        }
+        
+        .task-category.lifestyle {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        
+        .task-calories {
+            background: #fff3e0;
+            color: #f57c00;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: auto;
+        }
+        
+        .task-card.completed .task-calories {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+        
+        .task-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 11px;
+            margin-left: 5px;
+        }
+        
+        .difficulty-easy {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .difficulty-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .difficulty-hard {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #45a049;
+        }
+        
+        .btn-secondary {
+            background: #e9ecef;
+            color: #666;
+        }
+        
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 20px;
+            border: 1px solid #c3e6cb;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* 激励弹窗样式 */
+        .celebration-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .popup-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: popupSlideIn 0.5s ease-out;
+            position: relative;
+        }
+        
+        .popup-emoji {
+            font-size: 60px;
+            margin-bottom: 15px;
+            animation: bounce 1s infinite;
+        }
+        
+        .popup-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+        
+        .popup-message {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        
+        .popup-calories {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 18px;
+            margin: 15px 0;
+            display: inline-block;
+            animation: glow 2s infinite;
+        }
+        
+        .popup-close {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .popup-close:hover {
+            background: #45a049;
+            transform: scale(1.05);
+        }
+        
+        /* 粒子效果容器 */
+        .confetti-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: confetti-fall 3s linear;
+        }
+        
+        /* 任务完成闪光效果 */
+        .task-flash {
+            animation: taskCompleteFlash 0.6s ease-out;
+        }
+        
+        /* 关键帧动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes popupSlideIn {
+            from { 
+                transform: scale(0.7) translateY(-50px);
+                opacity: 0;
+            }
+            to { 
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(76, 175, 80, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(76, 175, 80, 0.8); }
+        }
+        
+        @keyframes confetti-fall {
+            from {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes taskCompleteFlash {
+            0% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 rgba(76, 175, 80, 0.7);
+            }
+            50% { 
+                transform: scale(1.05);
+                box-shadow: 0 0 20px rgba(76, 175, 80, 0.7);
+            }
+            100% { 
+                transform: scale(1);
+                box-shadow: 0 0 0 rgba(76, 175, 80, 0);
+            }
+        }
+        
+        .checkin-summary {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 20px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .summary-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .refresh-btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 10px 20px;
+            width: calc(100% - 40px);
+        }
+        
+        .refresh-btn:hover {
+            background: #138496;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CheckFit</h1>
+            <p>Check Daily, Fit for Life</p>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number" id="streakDays">7</div>
+                <div class="stat-label">Streak Days</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="todayCalories">0</div>
+                <div class="stat-label">Calories Burned</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="completionRate">0/10</div>
+                <div class="stat-label">Tasks Done</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">🎯 Daily Weight Loss Goals (<span id="completedCount">0</span>/10) - Tap to Complete</div>
+            <div class="task-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Complete 3 tasks to achieve daily goal</div>
+            </div>
+            <div class="usage-hint" style="background: #e3f2fd; color: #1976d2; padding: 10px; border-radius: 8px; font-size: 14px; margin-bottom: 15px; text-align: center;">
+                💡 Tap task cards to complete them. Complete 3 tasks to reach your daily weight loss goal and get a special celebration!
+            </div>
+            <div id="tasksContainer">
+                <!-- 任务将通过JavaScript加载 -->
+            </div>
+        </div>
+        
+        <div class="checkin-summary" id="checkinSummary" style="display: none;">
+            <div class="summary-title">🎉 Daily Check Complete!</div>
+            <div class="summary-item">
+                <span>Tasks Checked:</span>
+                <span id="summaryTasks">0/10</span>
+            </div>
+            <div class="summary-item">
+                <span>Points Earned:</span>
+                <span id="summaryPoints">0</span>
+            </div>
+            <div class="summary-item">
+                <span>Bonus Points:</span>
+                <span id="summaryBonus">0</span>
+            </div>
+            <div class="summary-item">
+                <span>Check Status:</span>
+                <span id="summaryStatus">In Progress</span>
+            </div>
+            <div style="margin-top: 15px; padding: 10px; background: #e8f5e8; border-radius: 8px; text-align: center; color: #2e7d32; font-weight: bold;" id="dailyMotivation">
+                Check Daily, Fit for Life! 🌟
+            </div>
+        </div>
+        
+        <button class="refresh-btn" onclick="refreshTasks()">🔄 New Weight Loss Goals</button>
+        
+        <div style="height: 50px;"></div>
+    </div>
+
+    <script>
+        // 减肥专用任务库 - 符合欧美生活习惯
+        const allTasks = [
+            // 饮食控制类任务 (核心减肥策略)
+            { id: 1, title: 'Skip afternoon snack', description: 'Avoid snacking between lunch and dinner to reduce calorie intake', category: 'diet', difficulty: 'medium', icon: '🚫', calories: 150 },
+            { id: 2, title: 'Use smaller plates', description: 'Use 9-inch plates instead of 12-inch to naturally control portion sizes', category: 'diet', difficulty: 'easy', icon: '🍽️', calories: 100 },
+            { id: 3, title: 'Eat protein at breakfast', description: 'Include eggs, Greek yogurt, or protein powder to boost metabolism', category: 'diet', difficulty: 'easy', icon: '🥚', calories: 25 },
+            { id: 4, title: 'No late-night eating', description: 'Stop eating 3 hours before bedtime to improve sleep and fat burning', category: 'diet', difficulty: 'medium', icon: '🌙', calories: 200 },
+            { id: 5, title: 'Replace soda with water', description: 'Choose water, sparkling water, or unsweetened tea instead of sugary drinks', category: 'diet', difficulty: 'easy', icon: '💧', calories: 140 },
+            { id: 6, title: 'Fill half plate with vegetables', description: 'Make vegetables the star of your meal - aim for colorful variety', category: 'diet', difficulty: 'easy', icon: '🥗', calories: 80 },
+            { id: 7, title: 'Practice mindful eating', description: 'Eat slowly, chew thoroughly, and put down utensils between bites', category: 'diet', difficulty: 'medium', icon: '🧘‍♀️', calories: 50 },
+            { id: 8, title: 'Choose lean protein', description: 'Opt for chicken breast, fish, turkey, or plant-based proteins', category: 'diet', difficulty: 'easy', icon: '🐟', calories: 30 },
+            { id: 9, title: 'Limit processed foods', description: 'Avoid packaged snacks, frozen meals, and fast food for one day', category: 'diet', difficulty: 'hard', icon: '📦', calories: 300 },
+            { id: 10, title: 'Track your calories', description: 'Log your food intake using an app like MyFitnessPal or Cronometer', category: 'diet', difficulty: 'easy', icon: '📱', calories: 0 },
+            
+            // 运动燃脂类任务 (直接消耗卡路里)
+            { id: 11, title: 'Walk 10,000 steps', description: 'Take a brisk walk, use stairs, or pace during phone calls', category: 'exercise', difficulty: 'medium', icon: '🚶‍♀️', calories: 400 },
+            { id: 12, title: '20-minute cardio', description: 'Do jumping jacks, burpees, mountain climbers, or dance workout', category: 'exercise', difficulty: 'medium', icon: '💃', calories: 200 },
+            { id: 13, title: 'Strength training 15 min', description: 'Bodyweight exercises: push-ups, squats, lunges, planks', category: 'exercise', difficulty: 'medium', icon: '💪', calories: 150 },
+            { id: 14, title: 'Take stairs instead of elevator', description: 'Choose stairs whenever possible - climb at least 5 flights today', category: 'exercise', difficulty: 'easy', icon: '🪜', calories: 50 },
+            { id: 15, title: 'Stand while working', description: 'Use a standing desk or stand during meetings for 2+ hours', category: 'exercise', difficulty: 'easy', icon: '🕴️', calories: 100 },
+            { id: 16, title: 'High-intensity 10 min', description: 'HIIT workout: 30 sec work, 30 sec rest for 10 rounds', category: 'exercise', difficulty: 'hard', icon: '🔥', calories: 120 },
+            { id: 17, title: 'Bike or walk to work', description: 'Skip the car/subway for active transportation when possible', category: 'exercise', difficulty: 'medium', icon: '🚴‍♀️', calories: 300 },
+            { id: 18, title: 'Stretch for 10 minutes', description: 'Improve flexibility and recovery with gentle stretching routine', category: 'exercise', difficulty: 'easy', icon: '🤸‍♀️', calories: 25 },
+            { id: 19, title: 'Park farther away', description: 'Choose distant parking spots to add extra walking to your day', category: 'exercise', difficulty: 'easy', icon: '🚗', calories: 30 },
+            { id: 20, title: 'Active TV time', description: 'Do squats, planks, or stretches while watching shows', category: 'exercise', difficulty: 'easy', icon: '📺', calories: 80 },
+            
+            // 生活方式优化 (支持减肥的习惯)
+            { id: 21, title: 'Sleep 7-8 hours', description: 'Prioritize quality sleep to regulate hunger hormones and metabolism', category: 'lifestyle', difficulty: 'medium', icon: '😴', calories: 50 },
+            { id: 22, title: 'Weigh yourself daily', description: 'Track weight at the same time each morning for accountability', category: 'lifestyle', difficulty: 'easy', icon: '⚖️', calories: 0 },
+            { id: 23, title: 'Meal prep for tomorrow', description: 'Prepare healthy meals/snacks to avoid impulsive food choices', category: 'lifestyle', difficulty: 'medium', icon: '🥘', calories: 40 },
+            { id: 24, title: 'Drink water before meals', description: 'Have 16oz of water 30 minutes before eating to increase satiety', category: 'lifestyle', difficulty: 'easy', icon: '🥤', calories: 10 },
+            { id: 25, title: 'Practice stress management', description: 'Meditate, journal, or do breathing exercises to reduce cortisol', category: 'lifestyle', difficulty: 'easy', icon: '🧘‍♂️', calories: 0 },
+            { id: 26, title: 'Plan active weekend', description: 'Schedule hiking, sports, or outdoor activities for the weekend', category: 'lifestyle', difficulty: 'easy', icon: '🏞️', calories: 0 },
+            { id: 27, title: 'Clean house vigorously', description: 'Turn housework into exercise - vacuum, scrub, organize with energy', category: 'lifestyle', difficulty: 'medium', icon: '🧽', calories: 120 },
+            { id: 28, title: 'Read nutrition labels', description: 'Check calories, sugar, and serving sizes before purchasing food', category: 'lifestyle', difficulty: 'easy', icon: '🔍', calories: 0 },
+            { id: 29, title: 'Cook at home', description: 'Prepare a healthy homemade meal instead of ordering takeout', category: 'lifestyle', difficulty: 'medium', icon: '👨‍🍳', calories: 200 },
+            { id: 30, title: 'Find accountability partner', description: 'Text a friend about your progress or join an online fitness community', category: 'lifestyle', difficulty: 'easy', icon: '👥', calories: 0 }
+        ];
+
+        // 全局变量
+        let completedTasks = 0;
+        let totalDailyTasks = 10;
+        let todayCalories = 0;
+        let dailyTasks = [];
+
+        // 随机选择今日任务
+        function generateDailyTasks() {
+            const dietTasks = allTasks.filter(t => t.category === 'diet');
+            const exerciseTasks = allTasks.filter(t => t.category === 'exercise');
+            const lifestyleTasks = allTasks.filter(t => t.category === 'lifestyle');
+            
+            const shuffleArray = (array) => {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            };
+
+            // 减肥专用分配：4个饮食控制，4个运动燃脂，2个生活方式支持
+            dailyTasks = [
+                ...shuffleArray(dietTasks).slice(0, 4),
+                ...shuffleArray(exerciseTasks).slice(0, 4),
+                ...shuffleArray(lifestyleTasks).slice(0, 2)
+            ];
+            
+            // 重新打乱顺序
+            dailyTasks = shuffleArray(dailyTasks);
+        }
+
+        // 加载任务
+        function loadTasks() {
+            generateDailyTasks();
+            
+            const tasksHtml = dailyTasks.map(task => `
+                <div class="task-card" id="task-${task.id}" onclick="toggleTask(${task.id}, ${task.calories})">
+                    <div class="task-header">
+                        <div style="display: flex; align-items: center;">
+                            <span class="task-icon">${task.icon}</span>
+                            <div class="task-title">${task.title}</div>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <div class="task-category ${task.category}">
+                                ${task.category === 'diet' ? 'Diet' : 
+                                  task.category === 'exercise' ? 'Exercise' : 'Lifestyle'}
+                            </div>
+                            ${task.calories > 0 ? `<div class="task-calories">${task.calories} cal</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="task-description">
+                        ${task.description}
+                        <span class="difficulty-badge difficulty-${task.difficulty}">
+                            ${task.difficulty === 'easy' ? 'Easy' : 
+                              task.difficulty === 'medium' ? 'Medium' : 'Hard'}
+                        </span>
+                    </div>
+
+                </div>
+            `).join('');
+            
+            document.getElementById('tasksContainer').innerHTML = tasksHtml;
+            updateProgress();
+        }
+
+        // 更新进度
+        function updateProgress() {
+            const percentage = Math.min((completedTasks / 3) * 100, 100);
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('completedCount').textContent = completedTasks;
+            
+            let progressText = '';
+            if (completedTasks < 3) {
+                const remaining = 3 - completedTasks;
+                progressText = `还需完成${remaining}个任务即可打卡`;
+            } else if (completedTasks === 3) {
+                progressText = '🎉 已达成打卡目标！继续完成更多任务获得额外奖励';
+            } else {
+                const bonus = completedTasks - 3;
+                progressText = `🔥 超额完成${bonus}个任务！获得额外奖励积分`;
+            }
+            document.getElementById('progressText').textContent = progressText;
+            
+            // 更新打卡总结
+            updateCheckinSummary();
+        }
+
+        // 更新打卡总结
+        function updateCheckinSummary() {
+            if (completedTasks >= 3) {
+                document.getElementById('checkinSummary').style.display = 'block';
+                document.getElementById('summaryTasks').textContent = `${completedTasks}/10`;
+                document.getElementById('summaryPoints').textContent = earnedPoints;
+                
+                let bonus = 0;
+                if (completedTasks > 3) {
+                    bonus = (completedTasks - 3) * 10;
+                }
+                if (completedTasks === 10) {
+                    bonus += 50; // 全部完成奖励
+                }
+                document.getElementById('summaryBonus').textContent = bonus;
+                document.getElementById('summaryStatus').textContent = '✅ Daily Check Done!';
+                
+                // 根据完成任务数显示不同的激励文案
+                const motivationMessages = [
+                    "Check Daily, Fit for Life! 🌟",
+                    "You're building unstoppable habits! 🚀", 
+                    "Consistency is your secret weapon! ⚡",
+                    "Every check brings you closer! 🎯",
+                    "Your future self is proud! 💪",
+                    "Small checks, big changes! 🌱",
+                    "You're making it happen! 🔥",
+                    "Progress over perfection! 📈"
+                ];
+                
+                if (completedTasks >= 7) {
+                    document.getElementById('dailyMotivation').textContent = "🏆 Champion checker! You're absolutely crushing it! 🏆";
+                } else if (completedTasks >= 5) {
+                    document.getElementById('dailyMotivation').textContent = "🔥 Super checker! You're on fire today! 🔥";
+                } else {
+                    const randomMotivation = motivationMessages[Math.floor(Math.random() * motivationMessages.length)];
+                    document.getElementById('dailyMotivation').textContent = randomMotivation;
+                }
+            } else {
+                document.getElementById('checkinSummary').style.display = 'none';
+            }
+        }
+
+                // 切换任务完成状态（点击划线）
+        function toggleTask(taskId, calories) {
+            const taskCard = document.getElementById(`task-${taskId}`);
+            
+            if (taskCard.classList.contains('completed')) {
+                // 取消完成
+                taskCard.classList.remove('completed');
+                completedTasks--;
+                todayCalories -= calories;
+                
+                // 更新卡路里显示
+                document.getElementById('todayCalories').textContent = todayCalories;
+                
+                // 更新完成任务数显示
+                document.getElementById('completionRate').textContent = `${completedTasks}/10`;
+                
+                updateProgress();
+                
+                // 添加轻微的取消动画
+                taskCard.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    taskCard.style.transform = 'scale(1)';
+                }, 200);
+                
+                // 温和的提示消息
+                const uncheckedMessages = [
+                    "No worries, restart when ready 🔄",
+                    "Every journey has its pace 💭", 
+                    "Tomorrow is a fresh start 🌅",
+                    "Progress isn't always linear 💙",
+                    "You've got this when you're ready 🤗"
+                ];
+                const randomMessage = uncheckedMessages[Math.floor(Math.random() * uncheckedMessages.length)];
+                showSuccess(`Unchecked! ${randomMessage}`);
+            } else {
+                // 完成任务
+                taskCard.classList.add('completed');
+                completedTasks++;
+                todayCalories += calories;
+                
+                // 更新卡路里显示
+                document.getElementById('todayCalories').textContent = todayCalories;
+                
+                // 更新完成任务数显示
+                document.getElementById('completionRate').textContent = `${completedTasks}/10`;
+                
+                updateProgress();
+                
+                // 添加任务完成闪光效果
+                addTaskFlashEffect(taskCard);
+                
+                // 根据完成情况显示不同反馈
+                if (completedTasks === 3) {
+                    // 达成每日打卡目标 - 显示特别庆祝弹窗
+                    showCelebrationPopup(
+                        "🎯", 
+                        "Daily Goal Achieved!", 
+                        `Congratulations! You've burned ${todayCalories} calories today! You're fit for life!`, 
+                        todayCalories, 
+                        true
+                    );
+                } else if (completedTasks === 5) {
+                    // 超额完成5个 - 显示特殊庆祝
+                    showCelebrationPopup(
+                        "🔥", 
+                        "Super Checker!", 
+                        `Amazing! 5 tasks completed! You've burned ${todayCalories} calories today!`, 
+                        todayCalories, 
+                        true
+                    );
+                } else if (completedTasks === 10) {
+                    // 完美完成所有任务 - 最高级庆祝
+                    showCelebrationPopup(
+                        "🏆", 
+                        "Perfect Day!", 
+                        `All 10 completed! You've burned ${todayCalories} calories today! Champion level achieved!`, 
+                        todayCalories, 
+                        true
+                    );
+                } else {
+                    // 普通任务完成 - 只显示简单成功消息
+                    const encouragements = [
+                        "Checked! You are one step closer to fit 🎯",
+                        "Check complete! Your future self will thank you 💪",
+                        "Checked off! Building habits, building strength 🌟",
+                        "Check done! Every small step counts 🚀", 
+                        "Checked! Consistency is your superpower ⚡",
+                        "Check achieved! You're making it happen 🔥",
+                        "Checked! Your body feels the difference 💚",
+                        "Check success! Progress over perfection 📈"
+                    ];
+                    const randomEncouragement = encouragements[Math.floor(Math.random() * encouragements.length)];
+                    const calorieText = calories > 0 ? ` (+${calories} cal)` : '';
+                    showSuccess(`${randomEncouragement}${calorieText}`);
+                }
+            }
+        }
+
+        // 刷新任务
+        function refreshTasks() {
+            completedTasks = 0;
+            todayCalories = 0;
+            document.getElementById('todayCalories').textContent = '0';
+            document.getElementById('completionRate').textContent = '0/10';
+            document.getElementById('checkinSummary').style.display = 'none';
+            loadTasks();
+            showSuccess('🔄 Daily checks refreshed! Ready for new challenges!');
+        }
+
+        // 显示成功消息
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success';
+            successDiv.textContent = message;
+            
+            document.body.appendChild(successDiv);
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+        
+        // 创建彩带粒子效果
+        function createConfetti(container) {
+            const colors = ['#4CAF50', '#2196F3', '#FF9800', '#E91E63', '#9C27B0', '#00BCD4'];
+            
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                container.appendChild(confetti);
+            }
+            
+            // 3秒后清理彩带
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+        
+        // 显示激励弹窗
+        function showCelebrationPopup(emoji, title, message, calories, isSpecial = false) {
+            const popup = document.createElement('div');
+            popup.className = 'celebration-popup';
+            
+            const confettiContainer = document.createElement('div');
+            confettiContainer.className = 'confetti-container';
+            
+            popup.innerHTML = `
+                <div class="popup-content">
+                    <div class="popup-emoji">${emoji}</div>
+                    <div class="popup-title">${title}</div>
+                    <div class="popup-message">${message}</div>
+                    ${calories > 0 ? `<div class="popup-calories">🔥 +${calories} cal</div>` : ''}
+                    <button class="popup-close" onclick="closeCelebrationPopup()">Awesome!</button>
+                </div>
+            `;
+            
+            popup.appendChild(confettiContainer);
+            document.body.appendChild(popup);
+            
+            // 特殊成就触发彩带效果
+            if (isSpecial) {
+                createConfetti(confettiContainer);
+            }
+            
+            // 添加关闭功能
+            window.closeCelebrationPopup = function() {
+                popup.remove();
+                delete window.closeCelebrationPopup;
+            };
+            
+            // 3秒后自动关闭
+            setTimeout(() => {
+                if (document.body.contains(popup)) {
+                    popup.remove();
+                    if (window.closeCelebrationPopup) {
+                        delete window.closeCelebrationPopup;
+                    }
+                }
+            }, 4000);
+        }
+        
+        // 任务完成闪光动画
+        function addTaskFlashEffect(taskCard) {
+            taskCard.classList.add('task-flash');
+            setTimeout(() => {
+                taskCard.classList.remove('task-flash');
+            }, 600);
+        }
+
+        // 测试popup功能
+        function testPopup() {
+            showCelebrationPopup("🎯", "Test Popup!", "This is a test popup to verify functionality", 100, true);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTasks();
+            showSuccess('🎉 CheckFit ready! Check Daily, Fit for Life! Start your weight loss journey!');
+            
+            // 添加测试按钮
+            setTimeout(() => {
+                const testBtn = document.createElement('button');
+                testBtn.textContent = '🧪 Test Popup';
+                testBtn.style.cssText = 'position: fixed; top: 10px; right: 10px; z-index: 999; padding: 8px 12px; background: #ff5722; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 12px;';
+                testBtn.onclick = testPopup;
+                document.body.appendChild(testBtn);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

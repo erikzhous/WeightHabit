@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CheckFit - Check Daily, Fit for Life</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .stats-bar {
+            background: #f8f9fa;
+            padding: 15px;
+            display: flex;
+            justify-content: space-around;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        .section {
+            margin: 20px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .task-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .task-card:hover {
+            border-color: #4CAF50;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
+        }
+        
+        .task-card.completed {
+            border-color: #4CAF50;
+            background: #f8fff8;
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+        
+        .task-category {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .task-category.diet {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .task-category.exercise {
+            background: #e8f5e8;
+            color: #388e3c;
+        }
+        
+        .task-category.lifestyle {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        
+        .task-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #45a049;
+        }
+        
+        .btn-secondary {
+            background: #e9ecef;
+            color: #666;
+        }
+        
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+        
+        .leaderboard {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+        }
+        
+        .rank-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .rank-item:last-child {
+            border-bottom: none;
+        }
+        
+        .rank-number {
+            width: 30px;
+            height: 30px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        
+        .rank-number.gold {
+            background: #FFD700;
+        }
+        
+        .rank-number.silver {
+            background: #C0C0C0;
+        }
+        
+        .rank-number.bronze {
+            background: #CD7F32;
+        }
+        
+        .rank-info {
+            flex: 1;
+        }
+        
+        .rank-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .rank-points {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: around;
+            padding: 10px 0;
+        }
+        
+        .nav-item {
+            text-align: center;
+            color: #666;
+            text-decoration: none;
+            font-size: 12px;
+        }
+        
+        .nav-item.active {
+            color: #4CAF50;
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .api-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .task-progress {
+            margin: 15px 0;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            transition: width 0.3s ease;
+            width: 10%; /* 初始值，会通过JS更新 */
+        }
+        
+        .progress-text {
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
+        
+        .task-icon {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+        
+        .task-points {
+            background: #fff3cd;
+            color: #856404;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: auto;
+        }
+        
+        .task-card.completed .task-points {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 11px;
+            margin-left: 5px;
+        }
+        
+        .difficulty-easy {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .difficulty-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .difficulty-hard {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="api-status" id="apiStatus"></div>
+            <h1>CheckFit</h1>
+            <p>Check Daily, Fit for Life</p>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number" id="streakDays">7</div>
+                <div class="stat-label">连续天数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalPoints">450</div>
+                <div class="stat-label">总积分</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="completionRate">85%</div>
+                <div class="stat-label">完成率</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">📝 今日任务 (<span id="completedCount">0</span>/10) - 完成3个即可打卡</div>
+            <div class="task-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">还需完成2个任务即可打卡</div>
+            </div>
+            <div id="tasksContainer">
+                <div class="loading">正在加载任务...</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">🏆 排行榜</div>
+            <div class="leaderboard" id="leaderboardContainer">
+                <div class="loading">正在加载排行榜...</div>
+            </div>
+        </div>
+        
+        <div style="height: 80px;"></div> <!-- 底部导航占位 -->
+        
+        <div class="bottom-nav">
+            <a href="#" class="nav-item active">
+                <div class="nav-icon">🏠</div>
+                <div>首页</div>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon">📝</div>
+                <div>任务</div>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon">👥</div>
+                <div>社交</div>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon">👤</div>
+                <div>我的</div>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000/api';
+        
+        // 检查API连接状态
+        async function checkApiStatus() {
+            try {
+                const response = await fetch('http://localhost:3000/health');
+                const data = await response.json();
+                document.getElementById('apiStatus').style.background = '#28a745';
+                return true;
+            } catch (error) {
+                document.getElementById('apiStatus').style.background = '#dc3545';
+                return false;
+            }
+        }
+        
+        // 全局变量存储任务状态
+        let completedTasks = 0;
+        let totalDailyTasks = 10;
+        
+        // 加载任务数据
+        async function loadTasks() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/tasks`);
+                const data = await response.json();
+                
+                totalDailyTasks = data.mockData.dailyTasks.length;
+                
+                const tasksHtml = data.mockData.dailyTasks.map(task => `
+                    <div class="task-card" id="task-${task.id}" onclick="toggleTask(${task.id})">
+                        <div class="task-header">
+                            <div style="display: flex; align-items: center;">
+                                <span class="task-icon">${task.icon}</span>
+                                <div class="task-title">${task.title}</div>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <div class="task-category ${task.category}">
+                                    ${task.category === 'diet' ? '饮食' : 
+                                      task.category === 'exercise' ? '运动' : '生活'}
+                                </div>
+                                <div class="task-points">+${task.points}</div>
+                            </div>
+                        </div>
+                        <div class="task-description">
+                            ${task.description}
+                            <span class="difficulty-badge difficulty-${task.difficulty}">
+                                ${task.difficulty === 'easy' ? '简单' : 
+                                  task.difficulty === 'medium' ? '中等' : '困难'}
+                            </span>
+                        </div>
+                        <div class="task-actions">
+                            <button class="btn btn-primary" onclick="completeTask(${task.id}, ${task.points}, event)">
+                                ✓ 完成任务
+                            </button>
+                            <button class="btn btn-secondary" onclick="skipTask(${task.id}, event)">
+                                跳过
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                document.getElementById('tasksContainer').innerHTML = tasksHtml;
+                updateProgress();
+                
+                // 显示任务系统规则
+                showSuccess(`📝 今日任务已加载！共${totalDailyTasks}个任务，完成3个即可打卡`);
+            } catch (error) {
+                document.getElementById('tasksContainer').innerHTML = 
+                    '<div class="error">无法加载任务数据，请检查API服务器连接</div>';
+            }
+        }
+        
+        // 加载排行榜数据
+        async function loadLeaderboard() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/leaderboard`);
+                const data = await response.json();
+                
+                const leaderboardHtml = data.mockData.leaderboard.map((user, index) => {
+                    let rankClass = '';
+                    if (user.rank === 1) rankClass = 'gold';
+                    else if (user.rank === 2) rankClass = 'silver';
+                    else if (user.rank === 3) rankClass = 'bronze';
+                    
+                    return `
+                        <div class="rank-item">
+                            <div class="rank-number ${rankClass}">${user.rank}</div>
+                            <div class="rank-info">
+                                <div class="rank-name">${user.nickname}</div>
+                                <div class="rank-points">${user.points} 积分</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                document.getElementById('leaderboardContainer').innerHTML = leaderboardHtml;
+            } catch (error) {
+                document.getElementById('leaderboardContainer').innerHTML = 
+                    '<div class="error">无法加载排行榜数据</div>';
+            }
+        }
+        
+        // 加载统计数据
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/checkin`);
+                const data = await response.json();
+                const stats = data.mockData.stats;
+                
+                document.getElementById('streakDays').textContent = stats.currentStreak;
+                document.getElementById('totalPoints').textContent = stats.totalPoints;
+                document.getElementById('completionRate').textContent = stats.completionRate;
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+        
+        // 更新进度条和计数器
+        function updateProgress() {
+            const percentage = Math.min((completedTasks / 3) * 100, 100); // 基于3个任务的完成进度
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('completedCount').textContent = completedTasks;
+            
+            let progressText = '';
+            if (completedTasks < 3) {
+                const remaining = 3 - completedTasks;
+                progressText = `还需完成${remaining}个任务即可打卡`;
+            } else if (completedTasks === 3) {
+                progressText = '🎉 已达成打卡目标！继续完成更多任务获得额外奖励';
+            } else {
+                const bonus = completedTasks - 3;
+                progressText = `🔥 超额完成${bonus}个任务！获得额外奖励积分`;
+            }
+            document.getElementById('progressText').textContent = progressText;
+        }
+        
+        // 完成任务
+        function completeTask(taskId, points, event) {
+            event.stopPropagation();
+            const taskCard = event.target.closest('.task-card');
+            
+            // 检查是否已经完成
+            if (taskCard.classList.contains('completed')) {
+                showSuccess('该任务已经完成啦！');
+                return;
+            }
+            
+            taskCard.classList.add('completed');
+            completedTasks++;
+            
+            // 更新积分
+            const currentPoints = parseInt(document.getElementById('totalPoints').textContent);
+            document.getElementById('totalPoints').textContent = currentPoints + points;
+            
+            // 更新进度
+            updateProgress();
+            
+            // 根据完成情况显示不同消息
+            if (completedTasks === 1) {
+                showSuccess(`🎯 完成第1个任务！获得${points}积分`);
+            } else if (completedTasks === 3) {
+                showSuccess(`🎉 恭喜！完成3个任务达成打卡目标！获得${points}积分`);
+            } else if (completedTasks === totalDailyTasks) {
+                showSuccess(`🏆 太棒了！完成全部${totalDailyTasks}个任务！获得${points}积分 + 50额外奖励！`);
+                // 全部完成额外奖励
+                const extraPoints = parseInt(document.getElementById('totalPoints').textContent);
+                document.getElementById('totalPoints').textContent = extraPoints + 50;
+            } else {
+                showSuccess(`✨ 完成任务！获得${points}积分${completedTasks > 3 ? ' + 额外奖励' : ''}`);
+            }
+        }
+        
+        // 跳过任务
+        function skipTask(taskId, event) {
+            event.stopPropagation();
+            const taskCard = event.target.closest('.task-card');
+            taskCard.style.opacity = '0.5';
+            taskCard.style.pointerEvents = 'none';
+            showSuccess('任务已跳过');
+        }
+        
+        // 切换任务状态
+        function toggleTask(taskId) {
+            console.log('Task clicked:', taskId);
+            // 可以在这里添加显示任务详情的逻辑
+        }
+        
+        // 显示成功消息
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success';
+            successDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(successDiv, container.children[2]);
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+        
+        // 初始化应用
+        async function initApp() {
+            console.log('🚀 CheckFit Web Demo 启动中...');
+            
+            // 检查API状态
+            const apiConnected = await checkApiStatus();
+            if (apiConnected) {
+                console.log('✅ API服务器连接成功');
+                // 加载数据
+                await Promise.all([
+                    loadTasks(),
+                    loadLeaderboard(),
+                    loadStats()
+                ]);
+            } else {
+                console.log('❌ API服务器连接失败');
+            }
+            
+            console.log('🎉 应用初始化完成');
+        }
+        
+        // 定期检查API状态
+        setInterval(checkApiStatus, 5000);
+        
+        // 启动应用
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
